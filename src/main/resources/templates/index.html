@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>🎮 Slot Game</title>
+    <style>
+        :root {
+            --bg1: #fbc2eb;
+            --bg2: #a6c1ee;
+            --text: #2c3e50;
+            --card: #ffffff;
+            --muted: #6b7280;
+            --blue: #3498db;
+            --green: #2ecc71;
+            --purple: #9b59b6;
+            --red: #e74c3c;
+            --yellow: #f1c40f;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            width: 100%;
+            padding: 24px 16px;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+        header p {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+        .container {
+            width: 100%;
+            max-width: 980px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            padding: 0 16px 40px;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.10);
+            padding: 20px;
+            backdrop-filter: blur(4px);
+            position: relative;
+            overflow: hidden;
+        }
+        .card h2 {
+            margin: 0 0 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .sub {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            background: #fff;
+        }
+        .input:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 4px rgba(155, 89, 182, 0.15);
+        }
+        .btn {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.05s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-blue { background: var(--blue); color: #fff; }
+        .btn-green { background: var(--green); color: #fff; }
+        .btn-purple { background: var(--purple); color: #fff; }
+        .btn-red { background: var(--red); color: #fff; }
+        .btn-yellow { background: var(--yellow); color: #1f2937; }
+        .ghost {
+            position: absolute;
+            right: -20px;
+            top: -20px;
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(closest-side, rgba(255,255,255,0.75), rgba(255,255,255,0));
+            pointer-events: none;
+        }
+        .status {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            font-size: 0.95rem;
+            color: #374151;
+            white-space: pre-wrap;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            font-size: 0.85rem;
+            color: #374151;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .slot {
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 1.6rem;
+            text-align: center;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+        .slot.spin {
+            animation: spin 0.5s ease-in-out;
+        }
+        @keyframes spin {
+            0% { transform: translateY(-6px); opacity: 0.7; }
+            50% { transform: translateY(2px); opacity: 1; }
+            100% { transform: translateY(0); }
+        }
+        ul.list {
+            list-style: none;
+            padding-left: 0;
+            margin: 8px 0 0;
+        }
+        ul.list li {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid #edf2f7;
+            background: #fafafa;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: 18px;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>🎮 Slot Game</h1>
+    <p>회원가입 → 로그인 → 출석체크 → 슬롯머신 → 랭킹</p>
+</header>
+
+<div class="container">
+    <!-- Auth -->
+    <section class="card">
+        <div class="ghost"></div>
+        <h2>회원가입 / 로그인</h2>
+        <p class="sub">계정을 만들고 로그인하면 출석과 슬롯을 이용할 수 있어요.</p>
+        <input id="username" class="input" placeholder="아이디" autocomplete="username" />
+        <div class="row">
+            <input id="password" class="input" placeholder="비밀번호" type="password" autocomplete="current-password" />
+        </div>
+        <div class="row" style="margin-top: 8px;">
+            <button class="btn btn-blue" onclick="register()">회원가입</button>
+            <button class="btn btn-green" onclick="login()">로그인</button>
+            <button class="btn btn-red" onclick="logout()">로그아웃</button>
+        </div>
+        <div class="status" id="authStatus">상태: 로그아웃</div>
+    </section>
+
+    <!-- Check-in -->
+    <section class="card">
+        <div class="ghost"></div>
+        <h2>출석체크</h2>
+        <p class="sub">하루 한 번 출석하면 보너스를 받을 수 있어요.</p>
+        <div class="row">
+            <button class="btn btn-purple" onclick="checkin()">출석하기</button>
+        </div>
+        <div class="status" id="checkinResult">출석 결과가 여기에 표시됩니다.</div>
+    </section>
+
+    <!-- Slot machine -->
+    <section class="card">
+        <div class="ghost"></div>
+        <h2>🎰 슬롯머신</h2>
+        <p class="sub">특정 확률에 따라 배당이 결정됩니다. (0x 61.9%, 1x 20%, 2x 10%, 10x 2%, 20x 1%, 200x 0.1%)</p>
+        <div class="row">
+            <div class="pill">베팅</div>
+            <input id="bet" class="input" type="number" value="1000" min="1" step="1" />
+            <button class="btn btn-yellow" onclick="play()">돌리기</button>
+        </div>
+        <div class="grid" style="margin-top: 10px;">
+            <div id="slot1" class="slot">🍒</div>
+            <div id="slot2" class="slot">🍋</div>
+            <div id="slot3" class="slot">⭐</div>
+        </div>
+        <div class="status" id="slotResult">결과가 여기에 표시됩니다.</div>
+    </section>
+
+    <!-- Ranking -->
+    <section class="card">
+        <div class="ghost"></div>
+        <h2>🏆 랭킹</h2>
+        <p class="sub">잔액 기준 상위 유저 목록입니다.</p>
+        <div class="row">
+            <button class="btn btn-green" onclick="loadRanking()">랭킹 불러오기</button>
+        </div>
+        <ul id="rankingList" class="list"></ul>
+    </section>
+</div>
+
+<footer>
+    © Slot Game — 즐겁게 플레이하세요!
+</footer>
+
+<script>
+    let token = null;
+    let currentUser = null;
+    const symbols = ["🍒", "🍋", "⭐", "💎", "🔔"];
+
+    function setStatus() {
+        const status = document.getElementById("authStatus");
+        if (token && currentUser) {
+            status.textContent = `상태: 로그인됨 (${currentUser})`;
+        } else {
+            status.textContent = "상태: 로그아웃";
+        }
+    }
+
+    async function register() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        if (!username || !password) return alert("아이디/비밀번호를 입력하세요.");
+
+        try {
+            const res = await fetch("/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password }),
+            });
+            const text = await res.text();
+            alert(text);
+        } catch (e) {
+            alert("회원가입 중 오류가 발생했습니다.");
+        }
+    }
+
+    async function login() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        if (!username || !password) return alert("아이디/비밀번호를 입력하세요.");
+
+        try {
+            const res = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password }),
+            });
+            if (!res.ok) {
+                const err = await res.text();
+                return alert(`로그인 실패: ${err}`);
+            }
+            token = await res.text();
+            currentUser = username;
+            alert("로그인 성공! 토큰 발급됨");
+            setStatus();
+        } catch (e) {
+            alert("로그인 중 오류가 발생했습니다.");
+        }
+    }
+
+    function logout() {
+        token = null;
+        currentUser = null;
+        setStatus();
+        document.getElementById("checkinResult").textContent = "출석 결과가 여기에 표시됩니다.";
+        document.getElementById("slotResult").textContent = "결과가 여기에 표시됩니다.";
+    }
+
+    async function checkin() {
+        if (!token) return alert("로그인 먼저 하세요!");
+        try {
+            const res = await fetch("/api/checkin", {
+                method: "POST",
+                headers: { Authorization: "Bearer " + token },
+            });
+            const text = await res.text();
+            document.getElementById("checkinResult").textContent = text;
+        } catch (e) {
+            alert("출석 중 오류가 발생했습니다.");
+        }
+    }
+
+    function spinVisual() {
+        const s1 = document.getElementById("slot1");
+        const s2 = document.getElementById("slot2");
+        const s3 = document.getElementById("slot3");
+        [s1, s2, s3].forEach(el => {
+            el.classList.remove("spin");
+            void el.offsetWidth; // reflow
+            el.classList.add("spin");
+            el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        });
+    }
+
+    async function play() {
+        if (!token) return alert("로그인 먼저 하세요!");
+        const betVal = parseInt(document.getElementById("bet").value, 10);
+        if (!Number.isFinite(betVal) || betVal <= 0) return alert("올바른 베팅 금액을 입력하세요.");
+
+        try {
+            // 작은 연출
+            spinVisual();
+
+            const res = await fetch(`/api/slot/play?bet=${betVal}`, {
+                method: "POST",
+                headers: { Authorization: "Bearer " + token },
+            });
+            const text = await res.text();
+            document.getElementById("slotResult").textContent = text;
+
+            // 서버 메시지에 심볼이 포함되어 있다면 시각 영역에도 반영 시도 (형식: 결과: 🍒 | 🍋 | ⭐ → ...)
+            const match = text.match(/결과:\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*→/);
+            if (match) {
+                document.getElementById("slot1").textContent = match[1].trim();
+                document.getElementById("slot2").textContent = match[2].trim();
+                document.getElementById("slot3").textContent = match[3].trim();
+            }
+        } catch (e) {
+            alert("플레이 중 오류가 발생했습니다.");
+        }
+    }
+
+    async function loadRanking() {
+        try {
+            const res = await fetch("/api/ranking/top?limit=10");
+            if (!res.ok) {
+                const err = await res.text();
+                return alert(`랭킹 불러오기 실패: ${err}`);
+            }
+            const data = await res.json();
+            const list = document.getElementById("rankingList");
+            list.innerHTML = "";
+            data.forEach((user, idx) => {
+                const li = document.createElement("li");
+                const name = document.createElement("span");
+                name.textContent = `${idx + 1}위: ${user.username}`;
+                const right = document.createElement("span");
+                right.className = "right";
+                right.textContent = `잔액 ${user.balance}원`;
+                li.appendChild(name);
+                li.appendChild(right);
+                list.appendChild(li);
+            });
+        } catch (e) {
+            alert("랭킹 불러오기 중 오류가 발생했습니다.");
+        }
+    }
+
+    // 초기 상태 표시
+    setStatus();
+</script>
+</body>
+</html>
